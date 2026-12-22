@@ -297,7 +297,13 @@ static ZipError FindCentralDirectoryInfo(const char* debug_file_name,
    * second read as above.)
    */
   CHECK_LE(read_amount, std::numeric_limits<int32_t>::max());
-  int32_t i = read_amount - sizeof(EocdRecord);
+  int32_t i = static_cast<int32_t>(read_amount - sizeof(EocdRecord));
+#ifdef YASVARA_ZIP_RUST_CORE
+  i = yasvara_zip_find_eocd_neon(data, i, EocdRecord::kSignature);
+  if (i >= 0) {
+    ALOGV("+++ Found EOCD at buf+%d", i);
+  }
+#else
   for (; i >= 0; i--) {
     if (data[i] == 0x50) {
       const uint32_t* sig_addr = reinterpret_cast<const uint32_t*>(&data[i]);
@@ -307,6 +313,7 @@ static ZipError FindCentralDirectoryInfo(const char* debug_file_name,
       }
     }
   }
+#endif
   if (i < 0) {
     ALOGD("Zip: EOCD not found, %s is not zip", debug_file_name);
     return kInvalidFile;

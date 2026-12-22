@@ -134,6 +134,10 @@ cc_defaults {
         linux_bionic: {
             enabled: true,
         },
+        android_arm64: {
+            whole_static_libs: ["libyasvara_ziparchive_core"],
+            cflags: ["-DYASVARA_ZIP_RUST_CORE=1"],
+        },
     },
 
     apex_available: [

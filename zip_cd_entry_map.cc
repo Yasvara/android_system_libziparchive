@@ -16,8 +16,16 @@
 
 #include "zip_cd_entry_map.h"
 
+#ifdef YASVARA_ZIP_RUST_CORE
+#include <yasvara_ziparchive_core.h>
+#endif
+
 static uint32_t ComputeHash(std::string_view name) {
+#ifdef YASVARA_ZIP_RUST_CORE
+  return yasvara_zip_hash_name_crc32c(reinterpret_cast<const uint8_t*>(name.data()), name.size());
+#else
   return static_cast<uint32_t>(std::hash<std::string_view>{}(name));
+#endif
 }
 
 template <typename ZipStringOffset>

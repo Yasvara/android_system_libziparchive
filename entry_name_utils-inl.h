@@ -22,10 +22,17 @@
 
 #include <limits>
 
+#ifdef YASVARA_ZIP_RUST_CORE
+#include <yasvara_ziparchive_core.h>
+#endif
+
 // Check if |length| bytes at |entry_name| constitute a valid entry name.
 // Entry names must be valid UTF-8 and must not contain '0'. They also must
 // fit into the central directory record.
 inline bool IsValidEntryName(const uint8_t* entry_name, const size_t length) {
+#ifdef YASVARA_ZIP_RUST_CORE
+  return yasvara_zip_is_valid_entry_name_neon(entry_name, length);
+#else
   if (length > std::numeric_limits<uint16_t>::max()) {
     return false;
   }
@@ -60,6 +67,7 @@ inline bool IsValidEntryName(const uint8_t* entry_name, const size_t length) {
   }
 
   return true;
+#endif
 }
 
 #endif  // LIBZIPARCHIVE_ENTRY_NAME_UTILS_INL_H_
